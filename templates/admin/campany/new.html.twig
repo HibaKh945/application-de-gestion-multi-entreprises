@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une nouvelle entreprise{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="h3 mb-0">Créer une nouvelle entreprise</h1>
+    </div>
+    <div class="card-body">
+        {{ form_start(form) }}
+            {{ form_row(form.name) }} {# Assurez-vous que votre entité Company a un champ 'name' #}
+            <button type="submit" class="btn btn-success">Créer l'entreprise</button>
+            <a href="{{ path('app_admin_companies') }}" class="btn btn-secondary">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

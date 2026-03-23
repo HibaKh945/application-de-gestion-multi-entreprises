@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'utilisateur {{ user.email }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="h3 mb-0">Modifier l'utilisateur "{{ user.email }}"</h1>
+    </div>
+    <div class="card-body">
+        {{ form_start(form) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.firstName) }}
+            {{ form_row(form.lastName) }}
+            {{ form_row(form.plainPassword) }} {# Optionnel, pour changer le mot de passe #}
+            {{ form_row(form.roles) }} {# Champ pour modifier les rôles #}
+            {{ form_row(form.company) }} {# Champ pour lier/délier à une entreprise #}
+            <button type="submit" class="btn btn-success">Mettre à jour l'utilisateur</button>
+            <a href="{{ path('app_admin_users') }}" class="btn btn-secondary">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

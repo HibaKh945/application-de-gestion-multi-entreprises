@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="h3 mb-0">Bienvenue sur votre Tableau de Bord !</h1>
+                </div>
+                <div class="card-body">
+                    <p>Ceci est votre tableau de bord. Le contenu ici changera en fonction de votre rôle.</p>
+                    <p>Vous êtes connecté en tant que : <strong>{{ app.user.email }}</strong></p>
+
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="alert alert-info mt-3">
+                            <p>Vous avez le rôle <strong>Administrateur Global</strong>. Vous pouvez gérer toutes les entreprises et tous les utilisateurs.</p>
+                            <a href="#" class="btn btn-primary btn-sm">Gérer les entreprises</a>
+                            <a href="#" class="btn btn-secondary btn-sm">Gérer les utilisateurs</a>
+                        </div>
+                    {% elseif is_granted('ROLE_MANAGER') %}
+                        <div class="alert alert-success mt-3">
+                            <p>Vous avez le rôle <strong>Manager d'Entreprise</strong>. Vous pouvez gérer les utilisateurs de votre entreprise.</p>
+                            <a href="#" class="btn btn-primary btn-sm">Gérer les utilisateurs de mon entreprise</a>
+                        </div>
+                    {% else %} {# ROLE_USER #}
+                        <div class="alert alert-warning mt-3">
+                            <p>Vous avez le rôle <strong>Utilisateur Standard</strong>. Vous pouvez uploader et consulter vos fichiers.</p>
+                            <a href="#" class="btn btn-primary btn-sm">Uploader un fichier</a>
+                            <a href="#" class="btn btn-secondary btn-sm">Mes fichiers</a>
+                        </div>
+                    {% endif %}
+
+                    <hr>
+                    <a href="{{ path('app_logout') }}" class="btn btn-danger">Se déconnecter</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

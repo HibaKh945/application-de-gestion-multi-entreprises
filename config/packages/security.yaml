@@ -2,38 +2,62 @@ security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                default_target_path: app_dashboard
+                always_use_default_target_path: false
+                use_referer: true
+                username_parameter: email
+                password_parameter: password
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800 # 1 semaine en secondes
+                path: /
+                always_remember_me: false
+                remember_me_parameter: _remember_me
+            logout:
+                path: app_logout
+                target: app_login
+                invalidate_session: true
+                delete_cookies: true
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
+    # Hiérarchie des rôles
+    role_hierarchy:
+        ROLE_MANAGER:     [ROLE_USER] # Un manager a toutes les permissions d'un utilisateur normal
+        ROLE_ADMIN:       [ROLE_MANAGER, ROLE_ALLOWED_TO_SWITCH] # Un administrateur global a toutes les permissions d'un manager, plus la permission de "switcher" d'utilisateur (utile pour le debug)
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+    # Contrôle d'accès pour les différentes routes
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/reset-password, roles: PUBLIC_ACCESS } # Pour la fonctionnalité de mot de passe oublié
+        - { path: ^/profile, roles: ROLE_USER } # Accès au profil nécessite d'être connecté
 
-when@test:
-    security:
-        password_hashers:
-            # By default, password hashers are resource intensive and take time. This is
-            # important to generate secure password hashes. In tests however, secure hashes
-            # are not important, waste resources and increase test times. The following
-            # reduces the work factor to the lowest possible values.
-            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
-                algorithm: auto
-                cost: 4 # Lowest possible value for bcrypt
-                time_cost: 3 # Lowest possible value for argon
-                memory_cost: 10 # Lowest possible value for argon
+        # Accès pour les managers (gestion de leur entreprise)
+        - { path: ^/manager, roles: ROLE_MANAGER } # Toutes les routes commençant par /manager nécessitent ROLE_MANAGER
+
+        # Accès pour les administrateurs globaux (tous les accès de la plateforme)
+        - { path: ^/admin, roles: ROLE_ADMIN } # Toutes les routes commençant par /admin nécessitent ROLE_ADMIN
+        - { path: ^/companies, roles: ROLE_ADMIN } # Exemple : gestion des entreprises par l'admin global
+        - { path: ^/all-users, roles: ROLE_ADMIN } # Exemple : gestion de tous les utilisateurs par l'admin global
+
+        - { path: ^/, roles: ROLE_USER } # Toutes les autres pages (par défaut) nécessitent d'être connecté (ROLE_USER)

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un nouvel utilisateur (Admin){% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="h3 mb-0">Créer un nouvel utilisateur</h1>
+    </div>
+    <div class="card-body">
+        {{ form_start(form) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.firstName) }}
+            {{ form_row(form.lastName) }}
+            {{ form_row(form.plainPassword) }}
+            {{ form_row(form.roles) }}
+            {{ form_row(form.company) }}
+            <button type="submit" class="btn btn-success">Créer l'utilisateur</button>
+            <a href="{{ path('app_admin_users') }}" class="btn btn-secondary">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
